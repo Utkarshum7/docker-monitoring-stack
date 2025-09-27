@@ -1,0 +1,28 @@
+groups:
+  - name: docker-host
+    rules:
+      - alert: HighCPULoad
+        expr: avg(rate(node_cpu_seconds_total{mode="system"}[1m])) > 0.8
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU Load"
+
+      - alert: HighMemoryUsage
+        expr: node_memory_Active_bytes / node_memory_MemTotal_bytes > 0.8
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory Usage"
+
+  - name: monitoring-services
+    rules:
+      - alert: MonitorServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} down"
